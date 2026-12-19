@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Hermes — Comet Developer Portal</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111114'/%3E%3Cpath d='M9 22L16 8l7 14-7-4-7 4z' fill='%23FA2D48'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-root">
+      <!-- Loading screen -->
+      <section id="view-loading" class="center-screen">
+        <div class="brand-mark large" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 19L12 4l7 15-7-4-7 4Z" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="spinner" aria-label="Loading"></div>
+        <p id="loading-message" class="muted">Starting Hermes…</p>
+      </section>
+
+      <!-- Firebase setup screen (shown if config.js and localStorage are empty) -->
+      <section id="view-setup" class="center-screen hidden">
+        <div class="auth-card setup-card">
+          <div class="auth-header">
+            <div class="brand-lockup">
+              <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 19L12 4l7 15-7-4-7 4Z" fill="currentColor" />
+                </svg>
+              </div>
+              <div>
+                <div class="brand-name">Hermes</div>
+                <div class="brand-sub">Comet Developer Portal</div>
+              </div>
+            </div>
+            <h1>Connect Firebase</h1>
+            <p class="muted">
+              Paste your Firebase Web App config JSON (from <strong>Project settings → Your apps → Web app</strong>)
+              or fill the fields in <code>hermes/config.js</code>. Saved only in this browser.
+            </p>
+          </div>
+
+          <form id="setup-form" class="stack-md">
+            <div class="field">
+              <label for="setup-json">Firebase config JSON or JS snippet</label>
+              <textarea
+                id="setup-json"
+                rows="8"
+                spellcheck="false"
+                placeholder='{"apiKey":"...","authDomain":"your-project.firebaseapp.com","projectId":"your-project","storageBucket":"your-project.firebasestorage.app","messagingSenderId":"...","appId":"..."}'
+              ></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="setup-db-id">Firestore Database ID</label>
+                <input id="setup-db-id" type="text" value="(default)" placeholder="(default)" />
+              </div>
+              <div class="field">
+                <label for="setup-admin-email">Primary Admin Email</label>
+                <input id="setup-admin-email" type="email" value="teamkelp@proton.me" placeholder="admin@example.com" />
+              </div>
+            </div>
+            <p id="setup-error" class="form-error hidden" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-block">Save &amp; Connect</button>
+          </form>
+
+          <p class="tiny muted center-text">
+            Remember to add your GitHub Pages domain (e.g. <code>username.github.io</code>) under
+            Firebase Console → Authentication → Settings → Authorized domains.
+          </p>
+        </div>
+      </section>
+
+      <!-- Sign in screen -->
+      <section id="view-auth" class="center-screen hidden">
+        <div class="auth-card">
+          <div class="auth-header">
+            <div class="brand-lockup">
+              <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 19L12 4l7 15-7-4-7 4Z" fill="currentColor" />
+                </svg>
+              </div>
+              <div>
+                <div class="brand-name">Hermes</div>
+                <div class="brand-sub">Comet Developer Portal</div>
+              </div>
+            </div>
+            <h1>Admin Sign In</h1>
+            <p class="muted">
+              Sign in with your verified developer account to manage subscriptions, approvals, invites, and paywall settings.
+            </p>
+          </div>
+
+          <button id="btn-google-signin" type="button" class="btn btn-google btn-block">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <div class="divider"><span>or use email</span></div>
+
+          <form id="auth-form" class="stack-sm">
+            <div class="field">
+              <label for="auth-email">Email</label>
+              <input id="auth-email" type="email" autocomplete="email" placeholder="developer@example.com" required />
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="auth-password">Password</label>
+                <button id="btn-forgot-password" type="button" class="link-btn">Forgot password?</button>
+              </div>
+              <input id="auth-password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+            </div>
+            <p id="auth-error" class="form-error hidden" role="alert"></p>
+            <p id="auth-info" class="form-info hidden" role="status"></p>
+            <button id="btn-email-signin" type="submit" class="btn btn-primary btn-block">Sign in</button>
+          </form>
+
+          <div class="auth-footer">
+            <span id="auth-project-badge" class="badge badge-neutral mono"></span>
+            <button id="btn-edit-config" type="button" class="link-btn">Change Firebase config</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Access Denied screen -->
+      <section id="view-denied" class="center-screen hidden">
+        <div class="auth-card denied-card">
+          <div class="denied-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 9l6 6M15 9l-6 6"/>
+            </svg>
+          </div>
+          <h1>Admin Access Required</h1>
+          <p class="muted" id="denied-reason">
+            This account does not have developer admin permissions in Firestore.
+          </p>
+          <div class="info-box stack-xs">
+            <div class="info-kv">
+              <span class="muted">Email</span>
+              <span id="denied-email" class="mono"></span>
+            </div>
+            <div class="info-kv">
+              <span class="muted">Verified</span>
+              <span id="denied-verified" class="mono"></span>
+            </div>
+            <div class="info-kv">
+              <span class="muted">UID</span>
+              <div class="copy-inline">
+                <span id="denied-uid" class="mono truncate"></span>
+                <button id="btn-copy-denied-uid" type="button" class="icon-btn" title="Copy UID">Copy</button>
+              </div>
+            </div>
+          </div>
+          <p class="tiny muted">
+            Ask an existing admin to add your UID under <code>/admins/{uid}</code>, or sign in with the verified primary developer account.
+          </p>
+          <div class="row-actions">
+            <button id="btn-denied-retry" type="button" class="btn btn-secondary">Check again</button>
+            <button id="btn-denied-signout" type="button" class="btn btn-primary">Sign out</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Admin Dashboard -->
+      <div id="view-dashboard" class="dashboard-shell hidden">
+        <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+        <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+          <div class="sidebar-head">
+            <div class="brand-lockup">
+              <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 19L12 4l7 15-7-4-7 4Z" fill="currentColor" />
+                </svg>
+              </div>
+              <div>
+                <div class="brand-name">Hermes</div>
+                <div class="brand-sub" id="sidebar-app-name">Comet Admin</div>
+              </div>
+            </div>
+            <button id="btn-close-sidebar" type="button" class="icon-btn mobile-only" aria-label="Close menu">✕</button>
+          </div>
+
+          <nav class="nav-list">
+            <button type="button" class="nav-item active" data-tab="overview">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>Overview</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="users">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Users</span>
+              <span id="nav-badge-pending" class="nav-badge hidden">0</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="invites">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <span>Invites</span>
+              <span id="nav-badge-invites" class="nav-badge neutral hidden">0</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="team">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Team</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="settings">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Paywall Settings</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-foot">
+            <div class="admin-chip">
+              <div id="admin-avatar" class="avatar sm">D</div>
+              <div class="admin-meta">
+                <div id="admin-name" class="truncate">Developer</div>
+                <div id="admin-email" class="tiny muted truncate"></div>
+              </div>
+            </div>
+            <div class="sidebar-actions">
+              <button id="btn-signout" type="button" class="btn btn-ghost btn-sm btn-block">Sign out</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="main-column">
+          <header class="topbar">
+            <div class="topbar-left">
+              <button id="btn-open-sidebar" type="button" class="icon-btn mobile-only" aria-label="Open menu">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <div>
+                <h1 id="page-title">Overview</h1>
+                <p id="page-subtitle" class="muted tiny">Real-time subscription &amp; access status</p>
+              </div>
+            </div>
+            <div class="topbar-right">
+              <span id="live-status" class="live-pill" title="Connected to Firestore">
+                <span class="dot"></span>
+                <span>Live</span>
+              </span>
+              <span id="paywall-state-pill" class="badge badge-neutral">Paywall: —</span>
+              <button id="btn-topbar-invite" type="button" class="btn btn-primary btn-sm">+ New Invite</button>
+            </div>
+          </header>
+
+          <main class="content">
+            <!-- OVERVIEW TAB -->
+            <section id="tab-overview" class="tab-panel">
+              <div id="paywall-disabled-banner" class="alert-banner warning hidden">
+                <strong>Paywall is currently turned OFF.</strong>
+                <span>All signed-in users bypass subscription checks right now. Enable it in Paywall Settings to enforce access passes.</span>
+              </div>
+
+              <div id="kpi-grid" class="kpi-grid"></div>
+
+              <div class="panel-grid-2">
+                <div class="card">
+                  <div class="card-head">
+                    <h2>Access Distribution</h2>
+                    <span class="muted tiny" id="distribution-total">0 users</span>
+                  </div>
+                  <div id="distribution-bars" class="dist-bars"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <h2>Pending Approval Queue</h2>
+                    <button type="button" class="link-btn" data-goto-tab="users" data-goto-filter="pending">View all →</button>
+                  </div>
+                  <div id="overview-pending-list" class="compact-list"></div>
+                </div>
+              </div>
+
+              <div class="panel-grid-2">
+                <div class="card">
+                  <div class="card-head">
+                    <h2>Expiring Within 3 Days</h2>
+                    <button type="button" class="link-btn" data-goto-tab="users" data-goto-filter="expiring">View all →</button>
+                  </div>
+                  <div id="overview-expiring-list" class="compact-list"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <h2>Recent Updates</h2>
+                    <span class="muted tiny">Latest Firestore activity</span>
+                  </div>
+                  <div id="overview-recent-list" class="compact-list"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- USERS TAB -->
+            <section id="tab-users" class="tab-panel hidden">
+              <div class="toolbar">
+                <div class="search-wrap">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="users-search" type="search" placeholder="Search name, email, UID, device, or notes…" />
+                </div>
+                <div class="toolbar-actions">
+                  <select id="users-sort" aria-label="Sort users">
+                    <option value="updated_desc">Recently updated</option>
+                    <option value="created_desc">Newest sign-ups</option>
+                    <option value="expiry_asc">Expiring soonest</option>
+                    <option value="name_asc">Name (A–Z)</option>
+                  </select>
+                  <button id="btn-export-csv" type="button" class="btn btn-secondary btn-sm">Export CSV</button>
+                </div>
+              </div>
+
+              <div id="users-filters" class="chip-row"></div>
+
+              <div id="bulk-bar" class="bulk-bar hidden">
+                <span id="bulk-count">0 selected</span>
+                <div class="row-actions">
+                  <button id="btn-bulk-approve" type="button" class="btn btn-primary btn-sm">Grant Access…</button>
+                  <button id="btn-bulk-revoke" type="button" class="btn btn-danger btn-sm">Revoke Selected</button>
+                  <button id="btn-bulk-clear" type="button" class="btn btn-ghost btn-sm">Clear</button>
+                </div>
+              </div>
+
+              <div class="card table-card">
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th class="col-check"><input id="users-select-all" type="checkbox" aria-label="Select all visible users" /></th>
+                        <th>User</th>
+                        <th>Status</th>
+                        <th>Remaining / Expiry</th>
+                        <th>Device</th>
+                        <th>Notes</th>
+                        <th class="col-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="users-tbody"></tbody>
+                  </table>
+                </div>
+                <div id="users-empty" class="empty-state hidden">No users match this filter.</div>
+              </div>
+            </section>
+
+            <!-- INVITES TAB -->
+            <section id="tab-invites" class="tab-panel hidden">
+              <div class="toolbar">
+                <div class="search-wrap">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="invites-search" type="search" placeholder="Search invited emails or notes…" />
+                </div>
+                <div class="toolbar-actions">
+                  <button id="btn-new-invite" type="button" class="btn btn-primary btn-sm">+ Create Invite</button>
+                </div>
+              </div>
+
+              <div id="invites-filters" class="chip-row"></div>
+
+              <div class="card table-card">
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Email</th>
+                        <th>Pass Duration</th>
+                        <th>State</th>
+                        <th>Developer Note</th>
+                        <th>Created / Redeemed</th>
+                        <th class="col-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="invites-tbody"></tbody>
+                  </table>
+                </div>
+                <div id="invites-empty" class="empty-state hidden">No pre-approved invites yet.</div>
+              </div>
+            </section>
+
+            <!-- TEAM TAB -->
+            <section id="tab-team" class="tab-panel hidden">
+              <div class="toolbar">
+                <p class="muted">
+                  Admins have full read/write access to subscriptions, invites, team roles, and paywall settings.
+                </p>
+                <div class="toolbar-actions">
+                  <button id="btn-add-admin" type="button" class="btn btn-primary btn-sm">+ Add Admin</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2>Primary Developer</h2>
+                  <span class="badge badge-lifetime">Bootstrapped in rules</span>
+                </div>
+                <div class="team-row">
+                  <div class="user-cell">
+                    <div class="avatar primary">P</div>
+                    <div>
+                      <div class="strong" id="team-primary-email">teamkelp@proton.me</div>
+                      <div class="tiny muted">Always authorized when email is verified (cannot be removed from dashboard).</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card table-card">
+                <div class="card-head">
+                  <h2>Co-Developers (<code>/admins</code>)</h2>
+                  <span id="team-count" class="muted tiny">0 admins</span>
+                </div>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Admin</th>
+                        <th>UID</th>
+                        <th>Granted By</th>
+                        <th>Added</th>
+                        <th class="col-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="team-tbody"></tbody>
+                  </table>
+                </div>
+                <div id="team-empty" class="empty-state hidden">No additional co-developers added yet.</div>
+              </div>
+            </section>
+
+            <!-- SETTINGS TAB -->
+            <section id="tab-settings" class="tab-panel hidden">
+              <div class="settings-layout">
+                <form id="settings-form" class="card stack-md">
+                  <div class="card-head">
+                    <h2>Paywall Gate Configuration</h2>
+                    <span id="settings-meta" class="muted tiny"></span>
+                  </div>
+
+                  <label class="toggle-row">
+                    <div>
+                      <div class="strong">Enforce Paywall</div>
+                      <div class="tiny muted">When enabled, non-admin users must have an active approved pass to use Comet.</div>
+                    </div>
+                    <input id="setting-enabled" type="checkbox" class="switch" />
+                  </label>
+
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="setting-price-label">Price / Plan Label</label>
+                      <span id="count-price-label" class="counter">0 / 60</span>
+                    </div>
+                    <input id="setting-price-label" type="text" maxlength="60" required />
+                  </div>
+
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="setting-headline">Paywall Headline</label>
+                      <span id="count-headline" class="counter">0 / 120</span>
+                    </div>
+                    <input id="setting-headline" type="text" maxlength="120" required />
+                  </div>
+
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="setting-instructions">Payment Instructions</label>
+                      <span id="count-instructions" class="counter">0 / 600</span>
+                    </div>
+                    <textarea id="setting-instructions" rows="4" maxlength="600" required></textarea>
+                  </div>
+
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="setting-contact">Developer Contact Info</label>
+                      <span id="count-contact" class="counter">0 / 200</span>
+                    </div>
+                    <input id="setting-contact" type="text" maxlength="200" required />
+                  </div>
+
+                  <div class="row-actions end">
+                    <button id="btn-reset-settings" type="button" class="btn btn-secondary">Revert changes</button>
+                    <button id="btn-save-settings" type="submit" class="btn btn-primary">Save Settings</button>
+                  </div>
+                </form>
+
+                <div class="stack-md">
+                  <div class="card preview-card">
+                    <div class="card-head">
+                      <h2>Live Paywall Preview</h2>
+                      <span id="preview-badge" class="badge badge-active">Enabled</span>
+                    </div>
+                    <div class="phone-preview">
+                      <div class="preview-pill" id="preview-price-label">Developer Access</div>
+                      <h3 id="preview-headline">Comet Developer Access</h3>
+                      <p id="preview-instructions" class="muted"></p>
+                      <div class="preview-contact">
+                        <span class="tiny muted">Contact</span>
+                        <div id="preview-contact" class="mono small"></div>
+                      </div>
+                      <div class="preview-fake-btn">I've Paid — Request Access</div>
+                    </div>
+                  </div>
+
+                  <div class="card stack-xs">
+                    <h3>Portal Connection</h3>
+                    <div class="info-kv">
+                      <span class="muted">Project ID</span>
+                      <span id="conn-project-id" class="mono"></span>
+                    </div>
+                    <div class="info-kv">
+                      <span class="muted">Database ID</span>
+                      <span id="conn-db-id" class="mono"></span>
+                    </div>
+                    <div class="info-kv">
+                      <span class="muted">Config Source</span>
+                      <span id="conn-source" class="mono"></span>
+                    </div>
+                    <div class="row-actions">
+                      <button id="btn-settings-change-config" type="button" class="btn btn-secondary btn-sm">Edit Browser Config</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+
+      <!-- User Detail Drawer -->
+      <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+      <aside id="user-drawer" class="drawer hidden" aria-label="User details">
+        <div class="drawer-head">
+          <div class="user-cell">
+            <div id="drawer-avatar" class="avatar lg">U</div>
+            <div>
+              <h2 id="drawer-name" class="truncate">User</h2>
+              <div id="drawer-email" class="muted small truncate"></div>
+            </div>
+          </div>
+          <button id="btn-close-drawer" type="button" class="icon-btn" aria-label="Close details">✕</button>
+        </div>
+        <div id="drawer-body" class="drawer-body"></div>
+      </aside>
+
+      <!-- Modal container -->
+      <div id="modal-backdrop" class="modal-backdrop hidden">
+        <div id="modal-dialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="modal-head">
+            <h2 id="modal-title">Modal</h2>
+            <button id="btn-close-modal" type="button" class="icon-btn" aria-label="Close dialog">✕</button>
+          </div>
+          <div id="modal-body" class="modal-body"></div>
+        </div>
+      </div>
+
+      <!-- Toast container -->
+      <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

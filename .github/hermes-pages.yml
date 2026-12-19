@@ -1,0 +1,80 @@
+name: Deploy Hermes Portal to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hermes/**'
+      - '.github/workflows/hermes-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'hermes-pages'
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Stage Hermes static site
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -r hermes/. _site/
+
+      - name: Inject Firebase config from secret (optional)
+        env:
+          HERMES_FIREBASE_CONFIG_JSON: ${{ secrets.HERMES_FIREBASE_CONFIG_JSON }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+
+          secret_text = os.environ.get("HERMES_FIREBASE_CONFIG_JSON", "").strip()
+          if not secret_text:
+              print("HERMES_FIREBASE_CONFIG_JSON not set; keeping hermes/config.js as committed.")
+              raise SystemExit(0)
+
+          raw = json.loads(secret_text)
+          if "firebase" in raw:
+              cfg = {
+                  "firebase": raw["firebase"],
+                  "databaseId": raw.get("databaseId", "(default)"),
+                  "primaryDeveloperEmail": raw.get("primaryDeveloperEmail", "teamkelp@proton.me"),
+                  "appName": raw.get("appName", "Comet"),
+              }
+          else:
+              cfg = {
+                  "firebase": raw,
+                  "databaseId": "(default)",
+                  "primaryDeveloperEmail": "teamkelp@proton.me",
+                  "appName": "Comet",
+              }
+
+          with open("_site/config.js", "w", encoding="utf-8") as f:
+              f.write("window.HERMES_CONFIG = " + json.dumps(cfg, indent=2) + ";\n")
+          print("Injected Firebase config into _site/config.js.")
+          PY
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
