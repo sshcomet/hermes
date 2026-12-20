@@ -12,6 +12,12 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <script>
+      try {
+        var t = localStorage.getItem("hermes_theme_v1");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -253,6 +259,12 @@
                 <span>Live</span>
               </span>
               <span id="paywall-state-pill" class="badge badge-neutral">Paywall: —</span>
+              <button id="btn-palette" type="button" class="btn btn-secondary btn-sm palette-btn" aria-label="Open quick jump">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span class="palette-label">Search</span>
+                <kbd id="palette-kbd">Ctrl K</kbd>
+              </button>
+              <button id="btn-theme" type="button" class="icon-btn theme-btn" aria-label="Switch theme">☀</button>
               <button id="btn-topbar-invite" type="button" class="btn btn-primary btn-sm">+ New Invite</button>
             </div>
           </header>
@@ -266,6 +278,23 @@
               </div>
 
               <div id="kpi-grid" class="kpi-grid"></div>
+
+              <div class="panel-grid-2">
+                <div class="card">
+                  <div class="card-head">
+                    <h2>New Sign-ups</h2>
+                    <span class="muted tiny" id="chart-signups-sum"></span>
+                  </div>
+                  <div id="chart-signups"></div>
+                </div>
+                <div class="card">
+                  <div class="card-head">
+                    <h2>Expiry Forecast</h2>
+                    <span class="muted tiny" id="chart-expiry-sum"></span>
+                  </div>
+                  <div id="chart-expiry"></div>
+                </div>
+              </div>
 
               <div class="panel-grid-2">
                 <div class="card">
@@ -302,6 +331,17 @@
                   <div id="overview-recent-list" class="compact-list"></div>
                 </div>
               </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2>Your Recent Actions</h2>
+                  <span class="muted tiny">
+                    Saved in this browser only
+                    <button id="btn-clear-activity" type="button" class="link-btn">Clear</button>
+                  </span>
+                </div>
+                <div id="overview-activity-list" class="activity-list"></div>
+              </div>
             </section>
 
             <!-- USERS TAB -->
@@ -316,18 +356,28 @@
                     <option value="updated_desc">Recently updated</option>
                     <option value="created_desc">Newest sign-ups</option>
                     <option value="expiry_asc">Expiring soonest</option>
+                    <option value="expiry_desc">Longest remaining</option>
                     <option value="name_asc">Name (A–Z)</option>
                   </select>
+                  <button id="btn-copy-emails" type="button" class="btn btn-secondary btn-sm" title="Copy emails of everyone in this view">Copy emails</button>
                   <button id="btn-export-csv" type="button" class="btn btn-secondary btn-sm">Export CSV</button>
+                  <button id="btn-extend-all" type="button" class="btn btn-primary btn-sm" title="Add or remove time for a whole group">Extend everyone…</button>
                 </div>
               </div>
 
               <div id="users-filters" class="chip-row"></div>
 
               <div id="bulk-bar" class="bulk-bar hidden">
-                <span id="bulk-count">0 selected</span>
+                <div class="bulk-left">
+                  <span id="bulk-count">0 selected</span>
+                  <button id="btn-bulk-select-all" type="button" class="link-btn hidden"></button>
+                </div>
                 <div class="row-actions">
+                  <button type="button" class="btn btn-soft btn-sm" data-bulk-days="1">+1d</button>
+                  <button type="button" class="btn btn-soft btn-sm" data-bulk-days="7">+7d</button>
+                  <button type="button" class="btn btn-soft btn-sm" data-bulk-days="30">+30d</button>
                   <button id="btn-bulk-approve" type="button" class="btn btn-primary btn-sm">Grant Access…</button>
+                  <button id="btn-bulk-more" type="button" class="btn btn-secondary btn-sm" aria-haspopup="menu">More ▾</button>
                   <button id="btn-bulk-revoke" type="button" class="btn btn-danger btn-sm">Revoke Selected</button>
                   <button id="btn-bulk-clear" type="button" class="btn btn-ghost btn-sm">Clear</button>
                 </div>
@@ -351,6 +401,7 @@
                   </table>
                 </div>
                 <div id="users-empty" class="empty-state hidden">No users match this filter.</div>
+                <div id="users-pager" class="pager hidden"></div>
               </div>
             </section>
 

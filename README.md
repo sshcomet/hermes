@@ -14,6 +14,19 @@ Directly matches [`../firestore.rules`](../firestore.rules) and [`../firebase-bl
 - **Team** — view primary developer and add/remove co-developer admins under `/admins/{uid}`.
 - **Paywall Settings** — toggle `paywallEnabled` and edit headline, plan label, instructions, and contact info with live character limits and a live mobile preview.
 
+## Admin shortcuts & time management
+
+- **One-click time changes** — `+7d` / `+30d` buttons on every row, plus a `⋯` menu with Add 1/7/30/90 days, Remove 1/7 days, exact date, Make lifetime, Reset device, Copy email/UID, Revoke, Delete. Adding to an *expired* pass restarts the clock from now; removing time that would expire the pass immediately is blocked (use Revoke).
+- **Extend everyone…** — add or remove hours/days for a whole group (all active, only expiring, only expired, current filter, or selection). Lifetime, pending and revoked users are never touched.
+- **Bulk bar** — `+1d / +7d / +30d`, grant, revoke, copy emails, reset device sessions, delete; "Select all N matching" across pages.
+- **Pagination** (25 / 50 / 100 per page), "Longest remaining" sort, and a per-row expiry progress meter.
+- **Overview charts** — new sign-ups (14 days) and expiry forecast (next 14 days), plus a "Your Recent Actions" log (stored in this browser only).
+- **Multi-invite** — paste many emails (one per line or comma separated) to create invites in one go.
+- **Quick Jump** — `Ctrl/⌘ + K` to jump to any user, tab or action; `/` focuses user search.
+- **Light / dark theme** toggle, new-request toast + `(N)` pending count in the browser tab title, and an unsaved-paywall-changes warning.
+
+All new writes reuse the exact same Firestore fields as the existing Grant / Revoke / Reset actions, so no `firestore.rules` changes are required.
+
 ## Hosting on GitHub Pages
 
 1. **Enable GitHub Pages**
